@@ -1,0 +1,24 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	:
+
+override_dh_auto_install:
+	install -Dm755 41_snapshots-zfs debian/grub-zfs/usr/lib/grub-zfs/41_snapshots-zfs
+	install -Dm755 grub-zfs-refresh debian/grub-zfs/usr/sbin/grub-zfs-refresh
+	install -Dm755 grub-zfs-refresh-canonical debian/grub-zfs/usr/lib/grub-zfs/grub-zfs-refresh-canonical
+	install -Dm755 grub-zfs-zed-refresh debian/grub-zfs/usr/lib/grub-zfs/grub-zfs-zed-refresh
+	install -Dm755 history_event-grub-zfs.sh debian/grub-zfs/usr/lib/grub-zfs/history_event-grub-zfs.sh
+	install -Dm644 config debian/grub-zfs/etc/default/grub-zfs/config
+	install -Dm644 grub-zfs-zed-refresh.service debian/grub-zfs/usr/lib/systemd/system/grub-zfs-zed-refresh.service
+	install -Dm644 grub-zfs-zed-refresh.path debian/grub-zfs/usr/lib/systemd/system/grub-zfs-zed-refresh.path
+	install -Dm644 grub-zfs-boot-refresh.service debian/grub-zfs/usr/lib/systemd/system/grub-zfs-boot-refresh.service
+	install -Dm644 grub-zfs-zed.conf debian/grub-zfs/usr/lib/tmpfiles.d/grub-zfs-zed.conf
+
+# Include every installed unit (2 services + path). Explicitly do not restrict
+# dh_installsystemd to the obsolete grub-zfsd.service.
+override_dh_installsystemd:
+	dh_installsystemd

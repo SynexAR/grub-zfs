@@ -1,0 +1,26 @@
+#!/bin/sh
+set -e
+
+#DEBHELPER#
+
+case "$1" in
+    remove|purge)
+        rm -f /boot/grub/grub-zfs.cfg /boot/grub/grub-zfs.new
+
+        if command -v update-grub >/dev/null 2>&1 \
+            && [ -f /boot/grub/grub.cfg ]; then
+            update-grub
+        fi
+
+        # Zedlet symlink has been removed by dpkg; ask ZED to rescan.
+        if [ -r /run/zed.pid ]; then
+            zed_pid="$(cat /run/zed.pid)"
+            case "$zed_pid" in
+                ''|*[!0-9]*) ;;
+                *) kill -HUP "$zed_pid" 2>/dev/null || true ;;
+            esac
+        fi
+        ;;
+esac
+
+exit 0

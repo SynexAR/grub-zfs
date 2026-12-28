@@ -1,0 +1,12 @@
+[Unit]
+Description=Synchronize Synex grub-zfs at boot
+After=local-fs.target
+ConditionPathExists=/boot/grub/grub.cfg
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/grub-zfs/grub-zfs-refresh-canonical
+TimeoutStartSec=180
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+
+# Refreshing the temporary clone's /boot would not update canonical GRUB.
+[[ "$(findmnt -n -o FSTYPE /)" == "zfs" ]] || exit 0
+current_root="$(findmnt -n -o SOURCE /)"
+origin="$(zfs get -H -o value origin "$current_root")"
+case "$origin" in
+    *@*) canonical_root="${origin%%@*}" ;;
+    *)   canonical_root="$current_root" ;;
+esac
+if [[ "$current_root" != "$canonical_root" ]]; then
+    echo "grub-zfs-zed: snapshot clone boot ($current_root); deferring until canonical boot"
+    exit 0
+fi
+exec /usr/sbin/grub-zfs-refresh

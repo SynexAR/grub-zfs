@@ -1,0 +1,24 @@
+# Synex grub-zfs configuration
+
+# Disable the GRUB ZFS snapshot generator completely.
+GRUB_ZFS_DISABLE=false
+
+# Name shown in the main GRUB menu.
+GRUB_ZFS_SUBMENUNAME="Synex ZFS Snapshots"
+
+# Maximum number of bootable snapshots shown, newest first.
+# Set to 0 for no limit.
+GRUB_ZFS_LIMIT=50
+
+# GRUB directory where grub-zfs.cfg is generated.
+GRUB_ZFS_GRUB_DIRNAME="/boot/grub"
+
+# Print discovered snapshots while update-grub or grub-zfs-refresh runs.
+GRUB_ZFS_SHOW_SNAPSHOTS_FOUND=true
+
+# ZED signals changes; wait for a short event burst before rebuilding.
+# There is no periodic ZFS polling.
+GRUB_ZFS_EVENT_REFRESH_DELAY=5
+
+# Normally supplied by grub-common.
+#GRUB_ZFS_MKCONFIG_LIB="/usr/share/grub/grub-mkconfig_lib"

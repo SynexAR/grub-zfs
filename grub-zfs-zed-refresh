@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Preserve the event debounce configured by Synex. Also accept the legacy
+# GRUB_ZFS_DAEMON_REFRESH_DELAY setting on upgrades retaining an old conffile.
+CONFIG=/etc/default/grub-zfs/config
+if [[ -r "$CONFIG" ]]; then
+    . "$CONFIG"
+fi
+DELAY="${GRUB_ZFS_EVENT_REFRESH_DELAY:-${GRUB_ZFS_DAEMON_REFRESH_DELAY:-5}}"
+if [[ ! "$DELAY" =~ ^[0-9]+$ ]] || (( DELAY < 1 || DELAY > 60 )); then
+    echo "grub-zfs-zed: invalid refresh delay '$DELAY'; using 5s" >&2
+    DELAY=5
+fi
+
+EVENT_DIR=/run/grub-zfs/events
+[[ -d "$EVENT_DIR" ]] || exit 0
+
+while :; do
+    mapfile -d '' -t pending < <(find "$EVENT_DIR" -maxdepth 1 -type f -name 'event.*' -print0)
+    (( ${#pending[@]} > 0 )) || exit 0
+
+    # Debounce bursts. Only remove events captured BEFORE regeneration.
+    sleep "$DELAY"
+    mapfile -d '' -t pending < <(find "$EVENT_DIR" -maxdepth 1 -type f -name 'event.*' -print0)
+    (( ${#pending[@]} > 0 )) || continue
+
+    echo "grub-zfs-zed: refreshing GRUB following ${#pending[@]} ZFS event(s)"
+    /usr/lib/grub-zfs/grub-zfs-refresh-canonical
+    rm -f -- "${pending[@]}"
+    # Any event arriving during refresh has a new file and will be picked up.
+done

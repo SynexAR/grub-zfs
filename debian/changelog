@@ -1,0 +1,60 @@
+grub-zfs (0.1.1) stable; urgency=medium
+
+  * Replace one-second ZFS snapshot/clone polling with native OpenZFS
+    history events delivered by zfs-zed.
+  * Add a ZED history-event hook for snapshot, destroy, clone and rename
+    operations on the canonical root and its sibling clone candidates.
+  * Debounce events for five seconds and coalesce consecutive changes
+    before updating the GRUB snapshot menu.
+  * Trigger the refresh through a systemd path and a oneshot service,
+    retaining events that arrive during generation or on errors.
+  * Run a separate startup refresh on the canonical root to discover
+    snapshots and persistent RW clones created during prior boots.
+  * Skip persistent GRUB updates from temporary snapshot/clone boots.
+  * Retire the polling daemon on upgrade and add zfs-zed as a dependency.
+  * Preserve the existing GRUB generator, snapshot classification,
+    RW clone detection, locking and grub-script-check validation.
+
+ -- Synex Team <root@synex.ar>  Wed, 02 Dec 2026 01:00:00 -0300
+
+grub-zfs (0.1.0) stable; urgency=medium
+
+  * Initial Synex release.
+  * Detect the canonical ZFS root dataset.
+  * Detect the canonical root correctly when booted from an OpenZFS
+    temporary snapshot clone.
+  * List Synex-managed root snapshots using native ZFS user properties.
+  * Detect bootable external snapshots of the canonical ZFS root dataset
+    without requiring Synex metadata.
+  * Detect writable snapshot clones created by zfs-initramfs and expose
+    them as direct GRUB boot targets while they exist.
+  * Keep Synex-managed snapshots, external snapshots and RW clones
+    clearly identified in the generated GRUB menu.
+  * Validate kernel, initramfs and matching /lib/modules inside each
+    snapshot or RW clone before generating a boot entry.
+  * Load kernel and initramfs directly from the selected ZFS snapshot
+    or RW clone.
+  * Boot snapshots through the native OpenZFS zfs-initramfs temporary
+    clone mechanism.
+  * Boot existing RW clones directly without recreating them, allowing
+    changes made during snapshot testing to persist across reboots.
+  * Preserve the native zfs-initramfs behaviour that recreates the
+    deterministic RW clone when the same snapshot is booted again.
+  * Generate /boot/grub/grub-zfs.cfg independently from the main
+    grub.cfg.
+  * Validate grub-zfs.cfg with grub-script-check before replacing the
+    active fragment.
+  * Add the Synex ZFS Snapshots submenu to the main GRUB configuration.
+  * Add grub-zfs-refresh for explicit snapshot-menu regeneration.
+  * Add grub-zfsd for automatic GRUB snapshot-menu synchronization.
+  * Monitor the canonical ZFS root snapshot and eligible RW clone state
+    once per second.
+  * Use a five-second debounce after detecting snapshot or RW clone
+    changes before regenerating grub-zfs.cfg.
+  * Refresh the snapshot menu automatically when grub-zfsd starts.
+  * Do not enumerate independent ZFSBootMenu boot environments as
+    zfs-initramfs RW clones.
+  * Do not generate ZFS snapshot boot entries when /boot is a separate
+    filesystem.
+
+ -- Synex Team <root@synex.ar>  Fri, 28 Aug 2026 22:50:00 -0300

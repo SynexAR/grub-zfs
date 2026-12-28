@@ -1,0 +1,33 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "configure" ]; then
+    # From 0.1.0: retire the polling service, including any prior enablement.
+    # The new boot-refresh service and event path are managed by debhelper.
+    if [ -n "${2:-}" ] && dpkg --compare-versions "$2" lt 0.1.1; then
+        if command -v systemctl >/dev/null 2>&1; then
+            systemctl disable --now grub-zfsd.service >/dev/null 2>&1 || true
+        fi
+        if command -v deb-systemd-helper >/dev/null 2>&1; then
+            deb-systemd-helper purge grub-zfsd.service >/dev/null 2>&1 || true
+        fi
+    fi
+
+    if command -v update-grub >/dev/null 2>&1 \
+        && [ -f /boot/grub/grub.cfg ]; then
+        update-grub
+    fi
+fi
+
+#DEBHELPER#
+
+# Ask ZED to rescan enabled zedlets without terminating its service.
+if [ "$1" = "configure" ] && [ -r /run/zed.pid ]; then
+    zed_pid="$(cat /run/zed.pid)"
+    case "$zed_pid" in
+        ''|*[!0-9]*) ;;
+        *) kill -HUP "$zed_pid" 2>/dev/null || true ;;
+    esac
+fi
+
+exit 0

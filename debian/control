@@ -1,0 +1,33 @@
+Source: grub-zfs
+Section: admin
+Priority: optional
+Maintainer: Synex Team <root@synex.ar>
+Build-Depends:
+ debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://synex.ar
+
+Package: grub-zfs
+Architecture: all
+Depends:
+ ${misc:Depends},
+ bash,
+ grub-common,
+ grub2-common,
+ mount,
+ util-linux,
+ zfs-initramfs,
+ zfsutils-linux,
+ zfs-zed
+Description: add Synex-managed ZFS snapshots to the GRUB boot menu
+ grub-zfs generates boot entries for bootable ZFS root snapshots managed
+ by Synex Snapshots.
+ .
+ Kernels and initramfs images are loaded directly from each snapshot,
+ while OpenZFS zfs-initramfs creates the temporary writable clone used
+ as the root filesystem during snapshot boot.
+ .
+ ZED events refresh the GRUB snapshot menu after root snapshot or eligible
+ clone changes. A startup refresh restores menu consistency at boot
+ without continuous polling.

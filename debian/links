@@ -1,0 +1,2 @@
+usr/lib/grub-zfs/41_snapshots-zfs etc/grub.d/41_snapshots-zfs
+usr/lib/grub-zfs/history_event-grub-zfs.sh etc/zfs/zed.d/history_event-grub-zfs.sh

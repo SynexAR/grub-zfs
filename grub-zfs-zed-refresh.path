@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch pending ZFS events for Synex grub-zfs
+
+[Path]
+PathExistsGlob=/run/grub-zfs/events/event.*
+Unit=grub-zfs-zed-refresh.service
+
+[Install]
+WantedBy=multi-user.target

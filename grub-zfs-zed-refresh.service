@@ -1,0 +1,9 @@
+[Unit]
+Description=Synex grub-zfs event-triggered refresh
+After=local-fs.target
+ConditionPathExists=/boot/grub/grub.cfg
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/grub-zfs/grub-zfs-zed-refresh
+TimeoutStartSec=180

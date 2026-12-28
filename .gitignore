@@ -1,0 +1,8 @@
+/debian/.debhelper/
+/debian/files
+/debian/*.substvars
+/debian/*.debhelper.log
+/debian/*.debhelper
+/debian/grub-zfs/
+__pycache__/
+*.pyc/debian/debhelper-build-stamp
